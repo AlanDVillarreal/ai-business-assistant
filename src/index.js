@@ -1,23 +1,78 @@
-// src/index.js
 import { cleanText, chunkText } from './preprocessor.js';
+import { runPrompt } from './llmClient.js';
 
-const sample = `
-  Hola   mundo.\r\n\r\n\r\n
-  Esto tiene   espacios raros.\u0007
+// ============================================================
+// PARTE 1: Test local del preprocessor (sin tokens)
+// ============================================================
+function testPreprocessor() {
+  console.log('========== PREPROCESSOR ==========\n');
+  const sample = `
+    Hola   mundo.\r\n\r\n\r\n
+    Esto tiene   espacios raros.\u0007
 
-  ${'Lorem ipsum dolor sit amet. '.repeat(200)}
-`;
+    ${'Lorem ipsum dolor sit amet. '.repeat(200)}
+  `;
 
-console.log('Original length:', sample.length);
+  const clean = cleanText(sample);
+  console.log(`Original: ${sample.length} chars → Clean: ${clean.length} chars`);
 
-const clean = cleanText(sample);
-console.log('Clean length:', clean.length);
-console.log('\n--- CLEAN PREVIEW (primeros 200 chars) ---');
-console.log(clean.slice(0, 200) + '...');
+  const chunks = chunkText(sample, { targetChars: 400, overlapChars: 80 });
+  console.log(`Chunks: ${chunks.length}`);
+  chunks.forEach((c, i) => console.log(`  [${i}] len=${c.length}`));
+}
 
-const chunks = chunkText(sample, { targetChars: 400, overlapChars: 80 });
-console.log(`\nChunks: ${chunks.length}`);
-chunks.forEach((c, i) => {
-  console.log(`\n[Chunk ${i}] len=${c.length}`);
-  console.log(c.slice(0, 100) + '...');
+// ============================================================
+// PARTE 2: Test de runPrompt contra OpenAI (consume tokens)
+// ============================================================
+async function testLlm() {
+  // ---- TEST 1: Texto libre (sin schema) ----
+  console.log('\n========== TEST 1: TEXTO LIBRE ==========\n');
+
+  const r1 = await runPrompt(
+    'Responde en una sola frase: ¿cuál es la capital de Francia?',
+    { system: 'Eres un asistente conciso. Respondes en español.' }
+  );
+
+  console.log('Respuesta:', r1.text);
+  console.log('Tokens:', r1.usage);
+  console.log('Latencia:', r1.latencyMs, 'ms');
+  console.log('Intentos:', r1.attempts);
+
+  // ---- TEST 2: JSON validado (con schema) ----
+  console.log('\n========== TEST 2: JSON VALIDADO ==========\n');
+
+  const schema = {
+    type: 'object',
+    properties: {
+      nombre: { type: 'string' },
+      edad: { type: 'integer', minimum: 0 },
+      ciudad: { type: 'string' },
+    },
+    required: ['nombre', 'edad', 'ciudad'],
+    additionalProperties: false,
+  };
+
+  const r2 = await runPrompt(
+    'Extrae los datos de esta persona: "Juan Pérez tiene 35 años y vive en Buenos Aires."',
+    {
+      system: 'Extraes datos personales a JSON estructurado.',
+      jsonSchema: schema,
+      schemaName: 'Persona',
+    }
+  );
+
+  console.log('JSON validado:', JSON.stringify(r2.json, null, 2));
+  console.log('Tokens:', r2.usage);
+  console.log('Latencia:', r2.latencyMs, 'ms');
+  console.log('Intentos:', r2.attempts);
+}
+
+// ============================================================
+// Ejecutar
+// ============================================================
+testPreprocessor();
+
+testLlm().catch((err) => {
+  console.error('\n❌ ERROR:', err.message);
+  process.exit(1);
 });
