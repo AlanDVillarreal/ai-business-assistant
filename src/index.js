@@ -1,5 +1,6 @@
 import { cleanText, chunkText } from './preprocessor.js';
 import { runPrompt } from './llmClient.js';
+import { extract } from './prompts/extract.prompt.js';
 
 // ============================================================
 // PARTE 1: Test local del preprocessor (sin tokens)
@@ -72,7 +73,26 @@ async function testLlm() {
 // ============================================================
 testPreprocessor();
 
-testLlm().catch((err) => {
+async function testExtract() {
+  console.log('\n========== TEST 3: EXTRACT ==========\n');
+
+  const minuta = `
+    Che, ayer nos juntamos con Laura y Martín para revisar el tema del presupuesto Q1.
+    Quedamos en que Laura manda los números actualizados el viernes 15.
+    Martín se encarga de hablar con el proveedor antes del lunes.
+    Hay que definir también si contratamos a alguien más para el equipo de datos — lo vemos la próxima.
+  `;
+
+  const r = await extract(minuta);
+  console.log('Datos extraídos:');
+  console.log(JSON.stringify(r.data, null, 2));
+  console.log('\nTokens:', r.usage.total_tokens);
+  console.log('Latencia:', r.latencyMs, 'ms');
+  console.log('Intentos:', r.attempts);
+}
+
+testExtract().catch((err) => {
   console.error('\n❌ ERROR:', err.message);
   process.exit(1);
 });
+
