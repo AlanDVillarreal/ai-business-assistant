@@ -1,0 +1,122 @@
+[
+  {
+    "id": "001",
+    "mensaje": "Hola, ayer intenté entrar al sistema y me dice 'usuario bloqueado'. Llevo 2 días sin poder trabajar. ¿Me pueden ayudar?",
+    "esperado": {
+      "categoria": "soporte_tecnico",
+      "urgencia": "alta",
+      "intencion": "pedido"
+    },
+    "nota": "Bloqueo de acceso = soporte técnico. '2 días sin trabajar' = alta. 'Ayúdenme' = pedido."
+  },
+  {
+    "id": "002",
+    "mensaje": "Buenas, quería saber si tienen plan enterprise y cuánto sale por mes para 50 usuarios.",
+    "esperado": {
+      "categoria": "ventas",
+      "urgencia": "baja",
+      "intencion": "pregunta"
+    },
+    "nota": "Consulta comercial informativa. No hay urgencia."
+  },
+  {
+    "id": "003",
+    "mensaje": "Me llegó la factura con un cargo que no reconozco. Necesito una explicación antes de pagar.",
+    "esperado": {
+      "categoria": "facturacion",
+      "urgencia": "media",
+      "intencion": "pedido"
+    },
+    "nota": "Cargo no reconocido = disconformidad implícita = queja. No es urgente (no dice 'no puedo operar')."
+  },
+  {
+    "id": "004",
+    "mensaje": "EXIJO que me devuelvan el dinero YA. Me cobraron un servicio que nunca pedí y llevo 3 semanas reclamando sin respuesta.",
+    "esperado": {
+      "categoria": "reclamo",
+      "urgencia": "alta",
+      "intencion": "queja"
+    },
+    "nota": "Reclamo formal con 'exijo' y 'ya'. Queja explícita. Pérdida de dinero = alta."
+  },
+  {
+    "id": "005",
+    "mensaje": "¿Cuál es el horario de atención al cliente?",
+    "esperado": {
+      "categoria": "consulta",
+      "urgencia": "baja",
+      "intencion": "pregunta"
+    },
+    "nota": "Pregunta simple, informativa. La más 'fácil' del dataset."
+  },
+  {
+    "id": "006",
+    "mensaje": "Buenas tardes, tengo un problema con la app. A veces se cierra sola cuando intento cargar un archivo. No es urgente pero me gustaría saber si hay solución.",
+    "esperado": {
+      "categoria": "soporte_tecnico",
+      "urgencia": "baja",
+      "intencion": "pregunta"
+    },
+    "nota": "Bug intermitente. El cliente dice 'no es urgente' explícitamente → media, no alta."
+  },
+  {
+    "id": "007",
+    "mensaje": "URGENTE: el sistema está caído. Todos mis empleados sin poder facturar. Necesito respuesta en los próximos 30 minutos.",
+    "esperado": {
+      "categoria": "soporte_tecnico",
+      "urgencia": "alta",
+      "intencion": "pedido"
+    },
+    "nota": "Servicio caído + impacto operativo masivo + 'urgente' = alta. No es reclamo porque pide solución, no reparación."
+  },
+  {
+    "id": "008",
+    "mensaje": "Hola, ayer hablamos sobre el plan enterprise. Quería confirmar si incluye soporte 24/7.",
+    "esperado": {
+      "categoria": "ventas",
+      "urgencia": "baja",
+      "intencion": "pregunta"
+    },
+    "nota": "Follow-up de conversación comercial. Pregunta informativa, no urgencia."
+  },
+  {
+    "id": "009",
+    "mensaje": "El mes pasado pagué el plan premium y todavía no me llegó la factura. No es grave, pero avísenme cuando la tengan.",
+    "esperado": {
+      "categoria": "facturacion",
+      "urgencia": "baja",
+      "intencion": "pedido"
+    },
+    "nota": "Problema de facturación, pero el cliente dice 'no es grave'. Pide acción ('avísenme') → pedido, no queja."
+  },
+  {
+    "id": "010",
+    "mensaje": "Quiero cancelar mi suscripción. Me cobran cada mes pero ya no uso el servicio.",
+    "esperado": {
+      "categoria": "facturacion",
+      "urgencia": "baja",
+      "intencion": "pedido"
+    },
+    "nota": "Cancelación = pedido concreto. Urgencia media porque es importante pero no bloquea operación. Categoría facturación porque el trigger es el cobro."
+  },
+  {
+    "id": "011",
+    "mensaje": "Buen día, recibí la capacitación de ayer y me pareció muy útil. ¿Van a hacer otra edición el próximo mes?",
+    "esperado": {
+      "categoria": "consulta",
+      "urgencia": "baja",
+      "intencion": "pregunta"
+    },
+    "nota": "Feedback positivo + pregunta. No hay disconformidad, no es ventas explícita. Consulta general."
+  },
+  {
+    "id": "012",
+    "mensaje": "Me cobraron dos veces el mes pasado. Ya mandé mail hace 10 días y nadie me respondió. Necesito una solución AHORA.",
+    "esperado": {
+        "categoria": "reclamo",
+        "urgencia": "alta",
+        "intencion": "queja"
+    },
+    "nota": "AMBIGUO: 'nadie me respondió' = queja; 'necesito una solución AHORA' = pedido. Ambos defendibles. Decisión de negocio: priorizamos 'queja' porque la insatisfacción precede al pedido. Si el LLM falla este caso consistentemente, aceptar como limitación conocida del 8%."
+    }
+]
