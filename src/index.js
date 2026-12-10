@@ -1,6 +1,8 @@
+// src/index.js
 import { cleanText, chunkText } from './preprocessor.js';
 import { runPrompt } from './llmClient.js';
 import { extract } from './prompts/extract.prompt.js';
+import { classify } from './prompts/classify.prompt.js';
 
 // ============================================================
 // PARTE 1: Test local del preprocessor (sin tokens)
@@ -26,7 +28,6 @@ function testPreprocessor() {
 // PARTE 2: Test de runPrompt contra OpenAI (consume tokens)
 // ============================================================
 async function testLlm() {
-  // ---- TEST 1: Texto libre (sin schema) ----
   console.log('\n========== TEST 1: TEXTO LIBRE ==========\n');
 
   const r1 = await runPrompt(
@@ -35,11 +36,10 @@ async function testLlm() {
   );
 
   console.log('Respuesta:', r1.text);
-  console.log('Tokens:', r1.usage);
+  console.log('Tokens:', r1.usage.total_tokens);
   console.log('Latencia:', r1.latencyMs, 'ms');
   console.log('Intentos:', r1.attempts);
 
-  // ---- TEST 2: JSON validado (con schema) ----
   console.log('\n========== TEST 2: JSON VALIDADO ==========\n');
 
   const schema = {
@@ -63,16 +63,14 @@ async function testLlm() {
   );
 
   console.log('JSON validado:', JSON.stringify(r2.json, null, 2));
-  console.log('Tokens:', r2.usage);
+  console.log('Tokens:', r2.usage.total_tokens);
   console.log('Latencia:', r2.latencyMs, 'ms');
   console.log('Intentos:', r2.attempts);
 }
 
 // ============================================================
-// Ejecutar
+// PARTE 3: Test de extract (minuta → JSON)
 // ============================================================
-testPreprocessor();
-
 async function testExtract() {
   console.log('\n========== TEST 3: EXTRACT ==========\n');
 
@@ -91,8 +89,34 @@ async function testExtract() {
   console.log('Intentos:', r.attempts);
 }
 
-testExtract().catch((err) => {
+// ============================================================
+// PARTE 4: Test de classify (mensaje → categoría)
+// ============================================================
+async function testClassify() {
+  console.log('\n========== TEST 4: CLASSIFY ==========\n');
+
+  const mensajes = [
+    "Hola, ayer intenté entrar al sistema y me dice 'usuario bloqueado'. Llevo 2 días sin poder trabajar. ¿Me pueden ayudar?",
+    "Buenas, quería saber si tienen plan enterprise y cuánto sale por mes para 50 usuarios.",
+    "Me llegó la factura con un cargo que no reconozco. Necesito una explicación antes de pagar.",
+  ];
+
+  for (let i = 0; i < mensajes.length; i++) {
+    const msg = mensajes[i];
+    console.log(`\n--- Mensaje ${i + 1}: "${msg.slice(0, 60)}..." ---`);
+    const r = await classify(msg);
+    console.log('Resultado:', JSON.stringify(r.data, null, 2));
+    console.log(`[${r.attempts} intento(s) | ${r.latencyMs}ms | ${r.usage.total_tokens} tokens]`);
+  }
+}
+
+// ============================================================
+// Ejecutar
+// ============================================================
+// testPreprocessor();
+// testLlm();
+// testExtract();
+testClassify().catch((err) => {
   console.error('\n❌ ERROR:', err.message);
   process.exit(1);
 });
-
