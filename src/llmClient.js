@@ -49,6 +49,7 @@ export async function runPrompt(prompt, {
       }
 
       const json = JSON.parse(text);
+
       const validate = ajv.compile(jsonSchema);
       if (!validate(json)) {
         throw new Error(
