@@ -89,6 +89,31 @@ node --env-file=.env eval/ab-test.js
 
 **Fallo conocido**: caso 012 (`queja` vs `pedido`) — ambigüedad estructural documentada en `golden-dataset.json`.
 
+### Test con documento real (noticia)
+
+Se probó `analyzeDocument` con una noticia real sobre la suspensión de la contingencia ambiental en el Valle de México (1.678 caracteres).
+
+**Iteración 1** (prompt inicial):
+- Citas válidas: 4/5
+- Fidelidad: 4/5
+- Aprobado: ❌
+- **Alucinación detectada**: el LLM invirtió "descenso" por "ascenso" en la temperatura.
+- **Ambos controles coincidieron**: citas detectó la cita inválida; el juez identificó el error semántico.
+
+**Iteración 2** (con regla de direccionalidad en el prompt):
+- Citas válidas: 6/6 (0 alucinaciones)
+- Fidelidad: 5/5
+- Claridad: 5/5
+- Completitud: 3/5
+- Aprobado: ❌
+- **Omisión detectada**: el resumen no menciona el Programa Hoy No Circula.
+
+**Conclusión**:
+- El fix eliminó la alucinación de direccionalidad.
+- El juez sigue detectando problemas de completitud (omisiones).
+- El sistema **no previene errores del LLM, pero los detecta y activa fallback humano**.
+- Esto es exactamente el comportamiento esperado de un sistema de producción.
+
 ### Análisis de documentos (`analyzeDocument`)
 
 - **Citas verificadas**: 8/8 válidas (0 alucinaciones)
