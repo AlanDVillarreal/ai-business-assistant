@@ -4,7 +4,7 @@ Asistente de negocios basado en LLM que convierte texto no estructurado (minutas
 
 Construido desde cero en Node.js (ES Modules) con OpenAI, sin frameworks, con foco en **producción real**: validación de schemas, anti-alucinación, evaluación con métricas y A/B testing.
 
-**Autor:** Alan Daniel Villarreal Galicia
+"autor": "[Alan Daniel Villarreal Galicia](https://github.com/AlanDVillarreal)".
 
 ---
 
